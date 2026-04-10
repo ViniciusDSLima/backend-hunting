@@ -1,0 +1,6 @@
+.git
+.cursor
+*.md
+.env
+.env.*
+!.env.example

@@ -1,0 +1,634 @@
+basePath: /
+definitions:
+  input.ForgotPasswordRequest:
+    properties:
+      email:
+        type: string
+    type: object
+  input.LoginRequest:
+    properties:
+      email:
+        type: string
+      password:
+        type: string
+    type: object
+  input.RegisterRequest:
+    properties:
+      email:
+        type: string
+      password:
+        type: string
+      role:
+        type: string
+    type: object
+  input.ResetPasswordRequest:
+    properties:
+      new_password:
+        type: string
+      token:
+        type: string
+    type: object
+  input.StageActionRequest:
+    properties:
+      notes:
+        type: string
+    type: object
+  input.UpsertJobRequest:
+    properties:
+      description:
+        type: string
+      location:
+        type: string
+      stages:
+        items:
+          type: string
+        type: array
+      status:
+        type: string
+      title:
+        type: string
+      type:
+        type: string
+    type: object
+  swagger.Envelope:
+    properties:
+      data: {}
+      error: {}
+    type: object
+  swagger.ErrorBody:
+    properties:
+      code:
+        example: validation_error
+        type: string
+      message:
+        example: invalid payload
+        type: string
+    type: object
+  swagger.ErrorEnvelope:
+    properties:
+      data: {}
+      error:
+        $ref: '#/definitions/swagger.ErrorBody'
+    type: object
+  swagger.HealthResponse:
+    properties:
+      status:
+        example: ok
+        type: string
+    type: object
+host: localhost:8080
+info:
+  contact:
+    email: support@example.com
+    name: Suporte
+  description: 'API de recrutamento e seleção: autenticação JWT (access + refresh
+    via cookie httpOnly), vagas, candidaturas e etapas do processo.'
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+  termsOfService: http://swagger.io/terms/
+  title: Backend Hunting API
+  version: "1.0"
+paths:
+  /api/v1/applications/{id}/stages/advance:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID da candidatura
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Notas opcionais
+        in: body
+        name: request
+        schema:
+          $ref: '#/definitions/input.StageActionRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/swagger.Envelope'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/swagger.ErrorEnvelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/swagger.ErrorEnvelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/swagger.ErrorEnvelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/swagger.ErrorEnvelope'
+      security:
+      - BearerAuth: []
+      summary: Avançar etapa
+      tags:
+      - applications
+  /api/v1/applications/{id}/stages/reject:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID da candidatura
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Notas opcionais
+        in: body
+        name: request
+        schema:
+          $ref: '#/definitions/input.StageActionRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/swagger.Envelope'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/swagger.ErrorEnvelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/swagger.ErrorEnvelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/swagger.ErrorEnvelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/swagger.ErrorEnvelope'
+      security:
+      - BearerAuth: []
+      summary: Reprovar candidatura
+      tags:
+      - applications
+  /api/v1/auth/login:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Credenciais
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/input.LoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/swagger.Envelope'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/swagger.ErrorEnvelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/swagger.ErrorEnvelope'
+      summary: Login
+      tags:
+      - auth
+  /api/v1/auth/logout:
+    post:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/swagger.Envelope'
+      summary: Logout
+      tags:
+      - auth
+  /api/v1/auth/password/forgot:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: E-mail
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/input.ForgotPasswordRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/swagger.Envelope'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/swagger.ErrorEnvelope'
+      summary: Esqueci a senha
+      tags:
+      - auth
+  /api/v1/auth/password/reset:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Token e nova senha
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/input.ResetPasswordRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/swagger.Envelope'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/swagger.ErrorEnvelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/swagger.ErrorEnvelope'
+      summary: Redefinir senha
+      tags:
+      - auth
+  /api/v1/auth/refresh:
+    post:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/swagger.Envelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/swagger.ErrorEnvelope'
+      summary: Refresh token
+      tags:
+      - auth
+  /api/v1/auth/register:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Dados de cadastro
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/input.RegisterRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/swagger.Envelope'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/swagger.ErrorEnvelope'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/swagger.ErrorEnvelope'
+      summary: Cadastro
+      tags:
+      - auth
+  /api/v1/jobs:
+    get:
+      parameters:
+      - description: Termo (título/descrição)
+        in: query
+        name: q
+        type: string
+      - description: Local
+        in: query
+        name: location
+        type: string
+      - description: Tipo
+        in: query
+        name: type
+        type: string
+      - description: Status
+        in: query
+        name: status
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/swagger.Envelope'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/swagger.ErrorEnvelope'
+      summary: Buscar vagas
+      tags:
+      - jobs
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Vaga
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/input.UpsertJobRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/swagger.Envelope'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/swagger.ErrorEnvelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/swagger.ErrorEnvelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/swagger.ErrorEnvelope'
+      security:
+      - BearerAuth: []
+      summary: Criar vaga
+      tags:
+      - jobs
+  /api/v1/jobs/{id}:
+    delete:
+      parameters:
+      - description: ID da vaga
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/swagger.Envelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/swagger.ErrorEnvelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/swagger.ErrorEnvelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/swagger.ErrorEnvelope'
+      security:
+      - BearerAuth: []
+      summary: Excluir vaga (lógico)
+      tags:
+      - jobs
+    get:
+      parameters:
+      - description: ID da vaga
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/swagger.Envelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/swagger.ErrorEnvelope'
+      summary: Obter vaga
+      tags:
+      - jobs
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID da vaga
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Vaga
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/input.UpsertJobRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/swagger.Envelope'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/swagger.ErrorEnvelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/swagger.ErrorEnvelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/swagger.ErrorEnvelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/swagger.ErrorEnvelope'
+      security:
+      - BearerAuth: []
+      summary: Atualizar vaga
+      tags:
+      - jobs
+  /api/v1/jobs/{id}/applications:
+    get:
+      parameters:
+      - description: ID da vaga
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/swagger.Envelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/swagger.ErrorEnvelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/swagger.ErrorEnvelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/swagger.ErrorEnvelope'
+      security:
+      - BearerAuth: []
+      summary: Candidaturas por vaga
+      tags:
+      - applications
+    post:
+      parameters:
+      - description: ID da vaga
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/swagger.Envelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/swagger.ErrorEnvelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/swagger.ErrorEnvelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/swagger.ErrorEnvelope'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/swagger.ErrorEnvelope'
+      security:
+      - BearerAuth: []
+      summary: Candidatar-se
+      tags:
+      - applications
+  /api/v1/me:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/swagger.Envelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/swagger.ErrorEnvelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/swagger.ErrorEnvelope'
+      security:
+      - BearerAuth: []
+      summary: Perfil atual
+      tags:
+      - auth
+  /api/v1/me/applications:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/swagger.Envelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/swagger.ErrorEnvelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/swagger.ErrorEnvelope'
+      security:
+      - BearerAuth: []
+      summary: Minhas candidaturas
+      tags:
+      - applications
+  /api/v1/me/jobs:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/swagger.Envelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/swagger.ErrorEnvelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/swagger.ErrorEnvelope'
+      security:
+      - BearerAuth: []
+      summary: Minhas vagas
+      tags:
+      - jobs
+  /health:
+    get:
+      description: Endpoint simples para liveness/readiness (fora de /api/v1).
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/swagger.HealthResponse'
+      summary: Health check
+      tags:
+      - system
+securityDefinitions:
+  BearerAuth:
+    description: 'Envie no formato: Bearer {access_token}'
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"
